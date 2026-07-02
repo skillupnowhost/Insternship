@@ -246,8 +246,7 @@ const Login = () => {
         <p>
           <button 
             type="button" 
-            onClick={handleForgotPassword} 
-            style={{ background: 'none', border: 'none', color: 'var(--primary-emerald)', textDecoration: 'underline', cursor: 'pointer', fontSize: '0.9rem' }}
+            onClick={handleForgotPassword}             style={{ background: 'none', border: 'none', color: 'var(--primary-emerald)', textDecoration: 'none', cursor: 'pointer', fontSize: '0.9rem' }}
             disabled={loading}
           >
             Forgot Password?
@@ -256,6 +255,11 @@ const Login = () => {
         <p style={{ marginTop: '1rem' }}>
           Don't have an account? <Link to="/register">Register here</Link>
         </p>
+        <div style={{ marginTop: '2rem', paddingTop: '1rem', borderTop: '1px solid #f3f4f6' }}>
+          <Link to="/admin-login" style={{ color: '#6b7280', fontSize: '0.85rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.25rem' }}>
+            Admin Portal Access
+          </Link>
+        </div>
       </div>
     </div>
   );

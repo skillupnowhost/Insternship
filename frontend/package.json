@@ -12,10 +12,13 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.108.2",
     "axios": "^1.18.1",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.8",
     "lucide-react": "^1.22.0",
     "qrcode.react": "^4.2.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
+    "react-phone-number-input": "^3.4.17",
     "react-router-dom": "^7.18.0"
   },
   "devDependencies": {

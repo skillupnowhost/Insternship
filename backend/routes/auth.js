@@ -1,5 +1,7 @@
 import express from 'express';
-import { supabase } from '../utils/supabase.js';
+import { supabase, getSupabaseClient } from '../utils/supabase.js';
+
+import { sendNotification } from '../services/notificationService.js';
 
 const router = express.Router();
 
@@ -12,6 +14,17 @@ router.post('/register', async (req, res) => {
       password,
     });
     if (error) throw error;
+
+    if (data?.user) {
+      // Trigger registration success notification (system type, which sends email)
+      await sendNotification(supabase, data.user.id, {
+        type: 'system',
+        title: 'Welcome to Emerald Wealth',
+        message: 'Your registration was successful. Welcome aboard your elite savings journey!',
+        emailRecipient: email
+      });
+    }
+
     res.status(200).json({ message: 'Registration successful! Please check your email for verification.', data });
   } catch (error) {
     res.status(400).json({ error: error.message });
@@ -34,6 +47,8 @@ router.post('/login', async (req, res) => {
       secure: process.env.NODE_ENV === 'production',
       maxAge: 3600000 * 24 // 24 hours
     });
+
+
 
     res.status(200).json({ message: 'Login successful!', data });
   } catch (error) {

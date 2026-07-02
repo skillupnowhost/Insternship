@@ -1,14 +1,33 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, UserPlus, Loader2, CheckCircle } from 'lucide-react';
+import { Mail, Lock, UserPlus, Loader2, CheckCircle, User } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 
 const Register = () => {
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(false);
+
+  const calculateStrength = (pwd) => {
+    if (!pwd) return 0;
+    let score = 0;
+    if (pwd.length > 5) score += 25;
+    if (pwd.length > 8) score += 25;
+    if (/[A-Z]/.test(pwd)) score += 25;
+    if (/[0-9]/.test(pwd) || /[^A-Za-z0-9]/.test(pwd)) score += 25;
+    return score;
+  };
+
+  const strengthScore = calculateStrength(password);
+  const getStrengthColor = () => {
+    if (strengthScore <= 25) return '#ef4444'; // Red
+    if (strengthScore <= 75) return '#eab308'; // Yellow
+    return '#10b981'; // Emerald Green
+  };
 
   const handleRegister = async (e) => {
     e.preventDefault();
@@ -19,6 +38,11 @@ const Register = () => {
       const { error } = await supabase.auth.signUp({
         email,
         password,
+        options: {
+          data: {
+            full_name: fullName,
+          }
+        }
       });
 
       if (error) throw error;
@@ -109,6 +133,21 @@ const Register = () => {
 
       <form onSubmit={handleRegister}>
         <div className="form-group">
+          <label>Full Name</label>
+          <div className="form-input-wrapper">
+            <User />
+            <input 
+              type="text" 
+              className="form-control" 
+              placeholder="John Doe"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              required
+            />
+          </div>
+        </div>
+
+        <div className="form-group">
           <label>Email Address</label>
           <div className="form-input-wrapper">
             <Mail />
@@ -137,9 +176,38 @@ const Register = () => {
               minLength={6}
             />
           </div>
+          {password.length > 0 && (
+            <div style={{ marginTop: '0.75rem' }} className="animate-fade-in">
+              <div style={{ height: '6px', background: 'rgba(0,0,0,0.1)', borderRadius: '3px', overflow: 'hidden' }}>
+                <div style={{ 
+                  height: '100%', 
+                  width: `${strengthScore}%`, 
+                  background: getStrengthColor(),
+                  transition: 'all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
+                }} />
+              </div>
+              <p style={{ fontSize: '0.8rem', color: getStrengthColor(), marginTop: '0.35rem', textAlign: 'right', fontWeight: '600', transition: 'color 0.3s ease' }}>
+                {strengthScore === 100 ? 'Strong' : strengthScore >= 50 ? 'Medium' : 'Weak'}
+              </p>
+            </div>
+          )}
         </div>
 
-        <button type="submit" className="btn btn-primary" disabled={loading}>
+        <div className="form-group" style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', marginTop: '1.5rem', transform: 'none' }}>
+          <input 
+            type="checkbox" 
+            id="terms" 
+            checked={termsAccepted}
+            onChange={(e) => setTermsAccepted(e.target.checked)}
+            required
+            style={{ marginTop: '0.25rem', width: '18px', height: '18px', accentColor: 'var(--primary-emerald)' }}
+          />
+          <label htmlFor="terms" style={{ fontSize: '0.9rem', color: 'var(--text-muted)', lineHeight: '1.4', fontWeight: 'normal' }}>
+            I agree to the <a href="#" style={{ color: 'var(--primary-emerald)', textDecoration: 'none' }}>Terms of Service</a> and <a href="#" style={{ color: 'var(--primary-emerald)', textDecoration: 'none' }}>Privacy Policy</a>, and I consent to the collection of my KYC information.
+          </label>
+        </div>
+
+        <button type="submit" className="btn btn-primary" disabled={loading || !termsAccepted}>
           {loading ? <Loader2 className="animate-spin" /> : (
             <>
               Register <UserPlus size={20} />

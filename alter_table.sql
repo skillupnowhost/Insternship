@@ -1,0 +1,3 @@
+ALTER TABLE public.payment_audit_logs 
+ADD COLUMN IF NOT EXISTS tax_amount NUMERIC(15, 2) DEFAULT 0.00,
+ADD COLUMN IF NOT EXISTS tax_name TEXT;
